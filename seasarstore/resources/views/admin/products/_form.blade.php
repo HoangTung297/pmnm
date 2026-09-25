@@ -1,0 +1,11 @@
+<div class="form-grid">
+    <div class="form-field form-field-wide"><label for="product_name">Tên sản phẩm</label><input id="product_name" name="product_name" value="{{ old('product_name', $product->product_name ?? '') }}" required>@error('product_name')<small class="field-error">{{ $message }}</small>@enderror</div>
+    <div class="form-field"><label for="brand">Thương hiệu</label><input id="brand" name="brand" value="{{ old('brand', $product->brand ?? '') }}"></div>
+    <div class="form-field"><label for="category">Danh mục</label><input id="category" name="category" value="{{ old('category', $product->category ?? '') }}"></div>
+    <div class="form-field"><label for="price">Giá (VNĐ)</label><input id="price" name="price" type="number" min="0" value="{{ old('price', $product->price ?? 0) }}" required>@error('price')<small class="field-error">{{ $message }}</small>@enderror</div>
+    <div class="form-field"><label for="stock">Tồn kho</label><input id="stock" name="stock" type="number" min="0" value="{{ old('stock', $product->stock ?? 0) }}" required></div>
+    <div class="form-field"><label for="sizes">Kích thước</label><input id="sizes" name="sizes" value="{{ old('sizes', $product->sizes ?? '') }}"></div>
+    <div class="form-field"><label for="color">Màu sắc</label><input id="color" name="color" value="{{ old('color', $product->color ?? '') }}"></div>
+    <div class="form-field form-field-wide"><label for="image">Tải ảnh từ máy tính</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small class="form-help">Chọn ảnh JPG, PNG, WEBP hoặc GIF, tối đa 5MB. Ảnh sẽ được lưu vào thư mục sản phẩm.</small>@error('image')<small class="field-error">{{ $message }}</small>@enderror</div>
+    <div class="form-field form-field-wide"><label for="image_path">Hoặc nhập đường dẫn ảnh</label><input id="image_path" name="image_path" value="{{ old('image_path', $product->image_path ?? '') }}" placeholder="Ví dụ: /images/giay-den.jpg hoặc https://..."><small class="form-help">Nếu chọn cả file và đường dẫn, ảnh tải lên từ máy tính sẽ được ưu tiên.</small>@error('image_path')<small class="field-error">{{ $message }}</small>@enderror</div>
+</div>

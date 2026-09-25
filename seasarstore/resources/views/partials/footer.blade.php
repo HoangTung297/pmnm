@@ -1,0 +1,40 @@
+<footer class="site-footer" id="newsletter">
+    <div class="shell footer-grid">
+        <div class="footer-brand">
+            <a class="brand brand-light" href="{{ url('/') }}"><span class="brand-mark">S</span><span>SEASAR<span class="brand-dot">.</span></span></a>
+            <p>Đồ bóng rổ cho những người luôn muốn chơi thêm một hiệp.</p>
+            <div class="social-links" aria-label="Mạng xã hội">
+                <a href="#instagram" aria-label="Instagram">ig</a>
+                <a href="#facebook" aria-label="Facebook">f</a>
+                <a href="#youtube" aria-label="Youtube">yt</a>
+            </div>
+        </div>
+        <div>
+            <h3>Mua sắm</h3>
+            <a href="#shop">Sản phẩm mới</a>
+            <a href="#shop">Áo đấu</a>
+            <a href="#shop">Giày bóng rổ</a>
+            <a href="#shop">Phụ kiện</a>
+        </div>
+        <div>
+            <h3>Hỗ trợ</h3>
+            <a href="#size">Hướng dẫn chọn size</a>
+            <a href="#shipping">Vận chuyển & đổi trả</a>
+            <a href="#contact">Liên hệ với SEASAR</a>
+            <a href="#faq">Câu hỏi thường gặp</a>
+        </div>
+        <div class="footer-signup">
+            <h3>Ở lại cùng cuộc chơi</h3>
+            <p>Nhận thông báo về drop mới, ưu đãi và câu chuyện từ sân bóng.</p>
+            <form class="signup-form" action="#newsletter" method="get">
+                <label class="sr-only" for="email">Email của bạn</label>
+                <input id="email" name="email" type="email" placeholder="Email của bạn" required>
+                <button type="submit" aria-label="Đăng ký nhận tin">↗</button>
+            </form>
+        </div>
+    </div>
+    <div class="shell footer-bottom">
+        <span>© {{ date('Y') }} SEASAR Supply Co.</span>
+        <span>Made for the next play.</span>
+    </div>
+</footer>
