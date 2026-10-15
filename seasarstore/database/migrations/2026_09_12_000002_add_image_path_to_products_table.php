@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasColumn('products', 'image_path')) {
+        if (Schema::hasTable('products') && ! Schema::hasColumn('products', 'image_path')) {
             Schema::table('products', function (Blueprint $table): void {
                 $table->string('image_path')->nullable()->after('stock');
             });
@@ -17,7 +17,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasColumn('products', 'image_path')) {
+        if (Schema::hasTable('products') && Schema::hasColumn('products', 'image_path')) {
             Schema::table('products', function (Blueprint $table): void {
                 $table->dropColumn('image_path');
             });

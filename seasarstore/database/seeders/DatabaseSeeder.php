@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,22 +14,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'admin@seasar.com'],
-            [
-                'name' => 'SEASAR Admin',
-                'password' => 'password',
-                'role' => 'admin',
-            ],
-        );
-
-        User::updateOrCreate(
-            ['email' => 'test@example.com'],
-            [
-                'name' => 'Test User',
-                'password' => 'password',
-                'role' => 'customer',
-            ],
-        );
+        $this->call(FootballShopSeeder::class);
     }
 }

@@ -3,8 +3,43 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
-    //
+    protected $table = 'orders';
+
+    protected $primaryKey = 'order_id';
+
+    protected $fillable = [
+        'customer_id',
+        'order_date',
+        'status',
+        'receiver_name',
+        'receiver_phone',
+        'shipping_address',
+        'payment_method',
+        'note',
+        'shipping_fee',
+        'discount_amount',
+        'total_price',
+    ];
+
+    protected $casts = [
+        'shipping_fee' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
+        'total_price' => 'decimal:2',
+        'order_date' => 'datetime',
+    ];
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class, 'customer_id', 'customer_id');
+    }
+
+    public function details(): HasMany
+    {
+        return $this->hasMany(OrderDetail::class, 'order_id', 'order_id');
+    }
 }

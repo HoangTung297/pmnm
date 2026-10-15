@@ -8,35 +8,77 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Thêm cả 2 cột created_at và updated_at cho các bảng chưa có
-        Schema::table('products', function (Blueprint $table) {
-            $table->timestamps(); 
-        });
-        Schema::table('categories', function (Blueprint $table) {
-            $table->timestamps();
-        });
-        Schema::table('order_details', function (Blueprint $table) {
-            $table->timestamps();
-        });
+        $tablesToUpdate = [
+            'products' => ['created_at', 'updated_at'],
+            'categories' => ['created_at', 'updated_at'],
+            'order_details' => ['created_at', 'updated_at'],
+        ];
 
-        // Bảng users và orders hồi nãy ở file SQL đã có sẵn cột created_at rồi, 
-        // nên ta chỉ cần thêm cột updated_at
-        Schema::table('users', function (Blueprint $table) {
-            $table->timestamp('updated_at')->nullable();
-        });
-        Schema::table('orders', function (Blueprint $table) {
-            $table->timestamp('updated_at')->nullable();
-        });
+        foreach ($tablesToUpdate as $table => $columns) {
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
+
+            foreach ($columns as $column) {
+                if (! Schema::hasColumn($table, $column)) {
+                    Schema::table($table, function (Blueprint $tableBlueprint) use ($column) {
+                        if ($column === 'created_at') {
+                            $tableBlueprint->timestamp('created_at')->nullable();
+                        }
+
+                        if ($column === 'updated_at') {
+                            $tableBlueprint->timestamp('updated_at')->nullable();
+                        }
+                    });
+                }
+            }
+        }
+
+        if (Schema::hasTable('users') && ! Schema::hasColumn('users', 'updated_at')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->timestamp('updated_at')->nullable();
+            });
+        }
+
+        if (Schema::hasTable('orders') && ! Schema::hasColumn('orders', 'updated_at')) {
+            Schema::table('orders', function (Blueprint $table) {
+                $table->timestamp('updated_at')->nullable();
+            });
+        }
     }
 
     public function down(): void
     {
-        // Hàm này dùng để rollback (hoàn tác) nếu bạn lỡ chạy sai
-        Schema::table('products', function (Blueprint $table) { $table->dropTimestamps(); });
-        Schema::table('categories', function (Blueprint $table) { $table->dropTimestamps(); });
-        Schema::table('order_details', function (Blueprint $table) { $table->dropTimestamps(); });
-        
-        Schema::table('users', function (Blueprint $table) { $table->dropColumn('updated_at'); });
-        Schema::table('orders', function (Blueprint $table) { $table->dropColumn('updated_at'); });
+        $tables = ['products', 'categories', 'order_details'];
+
+        foreach ($tables as $table) {
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
+
+            if (Schema::hasColumn($table, 'created_at')) {
+                Schema::table($table, function (Blueprint $tableBlueprint) {
+                    $tableBlueprint->dropColumn('created_at');
+                });
+            }
+
+            if (Schema::hasColumn($table, 'updated_at')) {
+                Schema::table($table, function (Blueprint $tableBlueprint) {
+                    $tableBlueprint->dropColumn('updated_at');
+                });
+            }
+        }
+
+        if (Schema::hasTable('users') && Schema::hasColumn('users', 'updated_at')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->dropColumn('updated_at');
+            });
+        }
+
+        if (Schema::hasTable('orders') && Schema::hasColumn('orders', 'updated_at')) {
+            Schema::table('orders', function (Blueprint $table) {
+                $table->dropColumn('updated_at');
+            });
+        }
     }
 };

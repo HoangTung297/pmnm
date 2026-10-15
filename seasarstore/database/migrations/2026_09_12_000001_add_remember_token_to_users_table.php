@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasColumn('users', 'remember_token')) {
+        if (Schema::hasTable('users') && ! Schema::hasColumn('users', 'remember_token')) {
             Schema::table('users', function (Blueprint $table): void {
                 $table->rememberToken();
             });
@@ -17,7 +17,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasColumn('users', 'remember_token')) {
+        if (Schema::hasTable('users') && Schema::hasColumn('users', 'remember_token')) {
             Schema::table('users', function (Blueprint $table): void {
                 $table->dropColumn('remember_token');
             });

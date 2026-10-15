@@ -38,14 +38,29 @@
         <nav class="category-list" aria-label="Lọc sản phẩm theo danh mục">
             <a class="{{ $selectedCategory === null ? 'active' : '' }}" href="{{ route('seasarstore') }}#shop">Tất cả</a>
             @foreach ($categories as $category)
-                <a class="{{ $selectedCategory === $category ? 'active' : '' }}" href="{{ route('seasarstore', ['category' => $category]) }}#shop">{{ $category }}</a>
+                <a class="{{ (string) $selectedCategory === (string) $category->category_id ? 'active' : '' }}" href="{{ route('seasarstore', ['category' => $category->category_id]) }}#shop">{{ $category->category_name }}</a>
             @endforeach
         </nav>
         <div class="product-grid">
             @forelse ($products as $product)
+                @php
+                    $totalStock = $product->sizeMappings->sum('stock_quantity');
+                    $sizes = $product->sizeMappings->pluck('size.size_name')->filter()->unique()->implode(', ');
+                @endphp
                 <article class="product-card">
-                    <a class="product-image" href="#product-{{ $product->id }}"><span class="product-tag">{{ $product->stock > 0 ? 'Còn hàng' : 'Hết hàng' }}</span><button type="button" class="heart-button" aria-label="Thêm {{ $product->product_name }} vào yêu thích">♡</button><img src="{{ $product->image_url }}" alt="{{ $product->product_name }}"></a>
-                    <div class="product-info"><div><h3>{{ $product->product_name }}</h3><p>{{ $product->brand }} · {{ $product->category }}</p><small>{{ $product->color }} · Size {{ $product->sizes }}</small></div><strong>{{ number_format($product->price, 0, ',', '.') }}đ</strong></div>
+                    <a class="product-image" href="#product-{{ $product->product_id }}">
+                        <span class="product-tag">{{ $totalStock > 0 ? 'Còn hàng' : 'Hết hàng' }}</span>
+                        <button type="button" class="heart-button" aria-label="Thêm {{ $product->product_name }} vào yêu thích">♡</button>
+                        <img src="{{ $product->image_url }}" alt="{{ $product->product_name }}">
+                    </a>
+                    <div class="product-info">
+                        <div>
+                            <h3>{{ $product->product_name }}</h3>
+                            <p>{{ $product->brand?->brand_name ?? 'Thương hiệu' }} · {{ $product->category?->category_name ?? 'Sản phẩm' }}</p>
+                            <small>{{ $product->team?->team_name ?? 'Đội bóng' }} · Size {{ $sizes ?: 'Free' }}</small>
+                        </div>
+                        <strong>{{ number_format((float) $product->selling_price, 0, ',', '.') }}đ</strong>
+                    </div>
                 </article>
             @empty
                 <p class="empty-products">Chưa có sản phẩm nào trong cửa hàng.</p>
