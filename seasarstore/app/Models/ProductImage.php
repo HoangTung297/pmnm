@@ -17,6 +17,17 @@ class ProductImage extends Model
         'is_main',
     ];
 
+    public function getImageUrlAttribute(): string
+    {
+        $imageUrl = $this->attributes['image_url'] ?? '';
+
+        if ($imageUrl === '' || str_starts_with($imageUrl, 'http://') || str_starts_with($imageUrl, 'https://') || str_starts_with($imageUrl, '/')) {
+            return $imageUrl;
+        }
+
+        return asset('storage/'.ltrim($imageUrl, '/'));
+    }
+
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class, 'product_id', 'product_id');

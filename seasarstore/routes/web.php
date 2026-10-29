@@ -1,31 +1,54 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ProductController::class, 'index'])->name('home');
 
 Route::get('/seasarstore', [ProductController::class, 'index'])->name('seasarstore');
+Route::get('/products', [ProductController::class, 'catalog'])->name('products.index');
+Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/items', [CartController::class, 'store'])->middleware('auth')->name('cart.store');
+Route::patch('/cart/items/{key}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/items/{key}', [CartController::class, 'destroy'])->name('cart.destroy');
+
+Route::middleware('auth')->group(function (): void {
+    Route::get('/account', [AccountController::class, 'show'])->name('account.show');
+    Route::patch('/account', [AccountController::class, 'update'])->name('account.update');
+    Route::get('/account/orders', [CheckoutController::class, 'history'])->name('account.orders.index');
+    Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/orders/{order}', [CheckoutController::class, 'show'])->name('orders.show');
+});
 
 Route::middleware('guest')->group(function (): void {
-	Route::get('/login', [AuthController::class, 'create'])->name('login');
-	Route::post('/login', [AuthController::class, 'store'])->name('login.store');
+    Route::get('/login', [AuthController::class, 'create'])->name('login');
+    Route::post('/login', [AuthController::class, 'store'])->name('login.store');
+    Route::get('/register', [AuthController::class, 'showRegistrationForm'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 });
 
 Route::post('/logout', [AuthController::class, 'destroy'])
-	->middleware('auth')
-	->name('logout');
+    ->middleware('auth')
+    ->name('logout');
 
 Route::middleware(['auth', 'admin'])
-	->prefix('admin')
-	->name('admin.')
-	->group(function (): void {
-		Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-		Route::resource('products', AdminProductController::class)->except(['show']);
-		Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
-	});
-
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function (): void {
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::resource('products', AdminProductController::class)->except(['show']);
+        Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+        Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+        Route::patch('/orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
+    });

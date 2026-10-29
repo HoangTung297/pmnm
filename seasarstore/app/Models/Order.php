@@ -8,6 +8,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
+    public const STATUSES = [
+        'Pending' => 'Chờ xác nhận',
+        'Confirmed' => 'Đã xác nhận',
+        'Shipping' => 'Đang giao hàng',
+        'Completed' => 'Hoàn thành',
+        'Cancelled' => 'Đã hủy',
+    ];
+
     protected $table = 'orders';
 
     protected $primaryKey = 'order_id';
@@ -41,5 +49,10 @@ class Order extends Model
     public function details(): HasMany
     {
         return $this->hasMany(OrderDetail::class, 'order_id', 'order_id');
+    }
+
+    public function statusHistory(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class, 'order_id', 'order_id')->oldest('created_at');
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Customer extends Model
@@ -12,6 +13,7 @@ class Customer extends Model
     protected $primaryKey = 'customer_id';
 
     protected $fillable = [
+        'account_id',
         'full_name',
         'address',
         'phone',
@@ -31,5 +33,10 @@ class Customer extends Model
     public function cart(): HasOne
     {
         return $this->hasOne(Cart::class, 'customer_id', 'customer_id');
+    }
+
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(Account::class, 'account_id', 'account_id');
     }
 }

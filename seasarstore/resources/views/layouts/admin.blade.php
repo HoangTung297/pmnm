@@ -18,6 +18,7 @@
             <nav class="admin-nav" aria-label="Menu quản trị">
                 <a class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">Tổng quan</a>
                 <a class="{{ request()->routeIs('admin.products.*') ? 'active' : '' }}" href="{{ route('admin.products.index') }}">Sản phẩm</a>
+                <a class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">Đơn hàng</a>
                 <a class="{{ request()->routeIs('admin.customers.*') ? 'active' : '' }}" href="{{ route('admin.customers.index') }}">Khách hàng</a>
             </nav>
 
@@ -34,13 +35,16 @@
             <header class="admin-topbar">
                 <div>
                     <p class="admin-kicker">SEASAR / ADMIN</p>
-                    <p class="admin-user">Xin chào, {{ auth()->user()->name }}</p>
+                    <p class="admin-user">Xin chào, {{ auth()->user()->full_name ?: auth()->user()->username }}</p>
                 </div>
                 <a class="view-store" href="{{ route('seasarstore') }}">Trang người dùng <span>↗</span></a>
             </header>
 
             @if (session('success'))
                 <div class="flash-success">{{ session('success') }}</div>
+            @endif
+            @if (session('error'))
+                <div class="field-error" role="alert">{{ session('error') }}</div>
             @endif
 
             @yield('content')

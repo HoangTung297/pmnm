@@ -3,12 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="SEASAR - Trang phục và phụ kiện bóng rổ cho mọi trận đấu.">
-    <title>@yield('title', 'SEASAR | Basketball Supply')</title>
+    <meta name="description" content="SEASAR - Áo đấu, giày và phụ kiện bóng đá cho mọi trận đấu.">
+    <title>@yield('title', 'SEASAR | Football Supply')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
     @include('partials.header')
+
+    @if (session('success') || session('error'))
+        <div class="shell store-flash {{ session('success') ? 'store-flash-success' : 'store-flash-error' }}" role="{{ session('success') ? 'status' : 'alert' }}">
+            {{ session('success') ?? session('error') }}
+        </div>
+    @endif
 
     <main>
         @yield('content')

@@ -2,7 +2,7 @@
     <div class="shell footer-grid">
         <div class="footer-brand">
             <a class="brand brand-light" href="{{ url('/') }}"><span class="brand-mark">S</span><span>SEASAR<span class="brand-dot">.</span></span></a>
-            <p>Đồ bóng rổ cho những người luôn muốn chơi thêm một hiệp.</p>
+            <p>Đồ bóng đá cho những người luôn muốn chơi thêm một trận.</p>
             <div class="social-links" aria-label="Mạng xã hội">
                 <a href="#instagram" aria-label="Instagram">ig</a>
                 <a href="#facebook" aria-label="Facebook">f</a>
@@ -11,10 +11,10 @@
         </div>
         <div>
             <h3>Mua sắm</h3>
-            <a href="#shop">Sản phẩm mới</a>
-            <a href="#shop">Áo đấu</a>
-            <a href="#shop">Giày bóng rổ</a>
-            <a href="#shop">Phụ kiện</a>
+            <a href="{{ route('products.index') }}">Sản phẩm mới</a>
+            <a href="{{ route('products.index') }}">Áo đấu</a>
+            <a href="{{ route('products.index') }}">Giày bóng đá</a>
+            <a href="{{ route('products.index') }}">Phụ kiện</a>
         </div>
         <div>
             <h3>Hỗ trợ</h3>

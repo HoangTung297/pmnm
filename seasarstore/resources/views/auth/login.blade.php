@@ -11,7 +11,7 @@
         <a class="login-brand" href="{{ route('seasarstore') }}"><span>S</span> SEASAR<span>.</span></a>
         <p class="admin-kicker">WELCOME BACK</p>
         <h1>Đăng nhập</h1>
-        <p class="login-intro">Đăng nhập để tiếp tục mua sắm hoặc quản lý cửa hàng.</p>
+        <p class="login-intro">Đăng nhập tài khoản để tiếp tục mua sắm.</p>
 
         <form method="POST" action="{{ route('login.store') }}" class="login-form">
             @csrf
@@ -23,10 +23,10 @@
             <input id="password" name="password" type="password" required>
             @error('password') <p class="field-error">{{ $message }}</p> @enderror
 
-            <label class="remember-field"><input name="remember" type="checkbox"> Ghi nhớ đăng nhập</label>
             <button class="primary-button" type="submit">Đăng nhập <span>↗</span></button>
         </form>
 
+        <p class="login-intro login-register-prompt">Chưa có tài khoản? <a href="{{ route('register') }}">Đăng ký ngay</a></p>
         <a class="back-store" href="{{ route('seasarstore') }}">← Quay lại cửa hàng</a>
     </main>
 </body>

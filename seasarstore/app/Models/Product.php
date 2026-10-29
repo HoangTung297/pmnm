@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
@@ -37,6 +38,32 @@ class Product extends Model
         'selling_price' => 'decimal:2',
         'discount' => 'decimal:2',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (Product $product): void {
+            $relatedNames = [
+                Category::query()->whereKey($product->category_id)->value('category_name'),
+                Brand::query()->whereKey($product->brand_id)->value('brand_name'),
+                Team::query()->whereKey($product->team_id)->value('team_name'),
+                League::query()->whereKey($product->league_id)->value('league_name'),
+            ];
+            $searchableValues = [
+                $product->product_name,
+                $product->description,
+                $product->player_name,
+                $product->kit_type,
+                $product->season,
+                ...$relatedNames,
+            ];
+            $searchableText = implode(' ', array_filter(
+                $searchableValues,
+                static fn ($value): bool => is_string($value) && trim($value) !== ''
+            ));
+
+            $product->searchable_text = Str::ascii(Str::lower($searchableText));
+        });
+    }
 
     public function category(): BelongsTo
     {

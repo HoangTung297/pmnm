@@ -13,29 +13,6 @@ return new class extends Migration
     {
         Schema::disableForeignKeyConstraints();
 
-        $tables = [
-            'cart_items',
-            'carts',
-            'accounts',
-            'customers',
-            'order_details',
-            'orders',
-            'product_size_mappings',
-            'product_images',
-            'products',
-            'teams',
-            'leagues',
-            'brands',
-            'categories',
-            'product_sizes',
-            'otps',
-            'system_settings',
-        ];
-
-        foreach ($tables as $table) {
-            Schema::dropIfExists($table);
-        }
-
         Schema::create('categories', function (Blueprint $table) {
             $table->id('category_id');
             $table->string('category_name', 100)->unique();
