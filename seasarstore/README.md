@@ -1,59 +1,234 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SEASAR - Cửa hàng đồ bóng đá
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+SEASAR là ứng dụng thương mại điện tử xây dựng bằng Laravel, phục vụ việc giới thiệu và bán áo đấu, giày bóng đá cùng các sản phẩm thể thao. Ứng dụng có khu vực cửa hàng dành cho khách hàng và khu vực quản trị dành cho quản trị viên.
 
-## About Laravel
+## Mục lục
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- [Chức năng](#chức-năng)
+- [Công nghệ](#công-nghệ)
+- [Yêu cầu môi trường](#yêu-cầu-môi-trường)
+- [Cài đặt và chạy dự án](#cài-đặt-và-chạy-dự-án)
+- [Tài khoản và dữ liệu mẫu](#tài-khoản-và-dữ-liệu-mẫu)
+- [Kiểm thử](#kiểm-thử)
+- [Cấu trúc dự án](#cấu-trúc-dự-án)
+- [Mô hình dữ liệu](#mô-hình-dữ-liệu)
+- [Các tuyến đường chính](#các-tuyến-đường-chính)
+- [Lưu ý bảo mật và triển khai](#lưu-ý-bảo-mật-và-triển-khai)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Chức năng
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Cửa hàng và khách hàng
 
-## Learning Laravel
+- Xem danh sách sản phẩm đang kinh doanh và trang chi tiết sản phẩm.
+- Tìm kiếm sản phẩm; lọc theo danh mục, thương hiệu và khoảng giá; sắp xếp theo giá, tên hoặc sản phẩm mới.
+- Xem giá khuyến mãi, hình ảnh, kích cỡ và tồn kho theo kích cỡ.
+- Đăng ký, đăng nhập và đăng xuất tài khoản.
+- Cập nhật hồ sơ và đổi mật khẩu.
+- Thêm sản phẩm vào giỏ hàng, đổi kích cỡ, cập nhật số lượng và xóa sản phẩm.
+- Đặt hàng, xem chi tiết đơn, theo dõi trạng thái và xem lịch sử đơn hàng.
+- Quy trình thanh toán hiện hỗ trợ **thanh toán khi nhận hàng (COD)**.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Quản trị viên
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Xem tổng quan sản phẩm, khách hàng, đơn hàng và sản phẩm sắp hết hàng.
+- Quản lý sản phẩm: thêm, xem danh sách, sửa và xóa sản phẩm phù hợp điều kiện.
+- Quản lý ảnh chính và tồn kho theo kích cỡ; kiểm tra kích cỡ phù hợp với danh mục.
+- Tìm kiếm và phân trang danh sách sản phẩm.
+- Xem danh sách khách hàng.
+- Tìm kiếm, lọc trạng thái, xem chi tiết và cập nhật trạng thái đơn hàng.
+- Hủy đơn sẽ hoàn lại tồn kho; đơn đã hủy không thể mở lại.
 
-## Laravel Sponsors
+Các trang quản trị yêu cầu đăng nhập bằng tài khoản có quyền quản trị. Giỏ hàng được lưu theo phiên làm việc; người dùng cần đăng nhập để thêm sản phẩm và đặt hàng.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Công nghệ
 
-### Premium Partners
+- PHP `^8.2`
+- Laravel `^12.0`
+- SQLite mặc định (có cấu hình kết nối MySQL/MariaDB trong Laravel)
+- Blade, CSS, JavaScript và Vite
+- PHPUnit cho kiểm thử
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Yêu cầu môi trường
 
-## Contributing
+- PHP 8.2 trở lên và các extension được Laravel yêu cầu. Nếu dùng SQLite, bật `pdo_sqlite` và `sqlite3`.
+- Composer 2.
+- Node.js và npm.
+- Git (nếu clone dự án).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Cài đặt và chạy dự án
 
-## Code of Conduct
+Các lệnh dưới đây dùng PowerShell và giả sử terminal đang ở thư mục gốc của dự án (`seasarstore`).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1. Cài thư viện PHP và JavaScript:
 
-## Security Vulnerabilities
+   ```powershell
+   composer install
+   npm install
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+2. Tạo file cấu hình môi trường và khóa ứng dụng:
 
-## License
+   ```powershell
+   Copy-Item .env.example .env
+   php artisan key:generate
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+   Nếu `.env` đã tồn tại, không cần sao chép lại; hãy giữ cấu hình cá nhân hiện có.
+
+3. Tạo file SQLite nếu chưa có:
+
+   ```powershell
+   if (-not (Test-Path database\database.sqlite)) {
+       New-Item -ItemType File -Path database\database.sqlite | Out-Null
+   }
+   ```
+
+   Cấu hình mẫu dùng SQLite. Để dùng MySQL/MariaDB, cập nhật `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` và `DB_PASSWORD` trong `.env`, sau đó tạo database tương ứng.
+
+4. Tạo cấu trúc database và nạp dữ liệu mẫu:
+
+   ```powershell
+   php artisan migrate --seed
+   ```
+
+   Seeder tạo dữ liệu danh mục, thương hiệu, giải đấu, đội bóng, kích cỡ, sản phẩm, ảnh, tồn kho, phí vận chuyển, tài khoản quản trị và một đơn hàng mẫu.
+
+5. Tạo liên kết lưu trữ ảnh tải lên:
+
+   ```powershell
+   php artisan storage:link
+   ```
+
+6. Build tài nguyên giao diện:
+
+   ```powershell
+   npm run build
+   ```
+
+7. Khởi chạy ứng dụng:
+
+   ```powershell
+   php artisan serve
+   ```
+
+   Mở địa chỉ được Artisan hiển thị (mặc định là `http://127.0.0.1:8000`).
+
+### Chế độ phát triển giao diện
+
+Khi cần Vite tự động cập nhật CSS/JavaScript, chạy máy chủ Laravel và Vite ở hai terminal riêng:
+
+```powershell
+php artisan serve
+```
+
+```powershell
+npm run dev
+```
+
+Có thể chạy bộ lệnh phát triển đã cấu hình trong Composer bằng `composer run dev`; lệnh này khởi động máy chủ, queue worker, log viewer và Vite cùng lúc.
+
+### Làm mới database phát triển
+
+> **Cảnh báo:** lệnh sau xóa toàn bộ bảng và dữ liệu hiện có trong database đang cấu hình.
+
+Chỉ dùng trên database phát triển hoặc database thử nghiệm:
+
+```powershell
+php artisan migrate:fresh --seed
+```
+
+Không chạy lệnh này trên dữ liệu thật.
+
+## Tài khoản và dữ liệu mẫu
+
+Sau khi chạy seeder, có thể đăng nhập khu vực quản trị bằng tài khoản mẫu:
+
+| Vai trò | Email | Mật khẩu |
+|---|---|---|
+| Quản trị viên | `admin@footballshop.local` | `password123` |
+
+Thông tin này chỉ dành cho môi trường local/demo. Hãy đổi hoặc xóa tài khoản mẫu trước khi đưa ứng dụng lên môi trường dùng thật.
+
+Seeder cũng tạo một bản ghi khách hàng mẫu. Bản ghi đó không tự tạo tài khoản đăng nhập trong bảng `accounts`; người mua có thể đăng ký tài khoản từ trang **Đăng ký**. Luồng đăng ký hiện yêu cầu địa chỉ `@gmail.com`.
+
+## Kiểm thử
+
+Chạy toàn bộ kiểm thử Laravel:
+
+```powershell
+php artisan test
+```
+
+Hoặc dùng script Composer:
+
+```powershell
+composer test
+```
+
+Kiểm thử sử dụng SQLite trong bộ nhớ và bao gồm các luồng đăng ký/đăng nhập, phân quyền quản trị, danh mục và lọc sản phẩm, giỏ hàng, thanh toán, quản lý đơn hàng, tồn kho và seeder.
+
+## Cấu trúc dự án
+
+```text
+app/
+  Http/
+    Controllers/       Bộ điều khiển cửa hàng, tài khoản và quản trị
+    Middleware/        Middleware phân quyền quản trị
+  Models/              Eloquent model và quan hệ dữ liệu
+database/
+  migrations/          Lịch sử cấu trúc database
+  seeders/             Dữ liệu mẫu
+resources/
+  views/               Giao diện Blade
+  css/                 CSS cửa hàng và quản trị
+  js/                  JavaScript giao diện
+routes/
+  web.php              Tuyến đường ứng dụng
+tests/
+  Feature/             Kiểm thử chức năng
+  Unit/                Kiểm thử đơn vị
+```
+
+## Mô hình dữ liệu
+
+Các bảng nghiệp vụ chính:
+
+- **accounts**: thông tin đăng nhập và vai trò tài khoản.
+- **customers**: hồ sơ khách hàng; có thể liên kết với tài khoản.
+- **categories**, **brands**, **leagues**, **teams**: danh mục và thông tin phân loại sản phẩm.
+- **products**, **product_images**: thông tin sản phẩm và ảnh.
+- **product_sizes**, **product_size_mappings**: kích cỡ và tồn kho theo từng sản phẩm/kích cỡ.
+- **carts**, **cart_items**: cấu trúc giỏ hàng trong database; luồng giỏ hàng hiện tại của ứng dụng lưu giỏ trong session.
+- **orders**, **order_details**, **order_status_histories**: đơn hàng, dòng sản phẩm và lịch sử trạng thái.
+- **system_settings**: thông tin cửa hàng và phí vận chuyển.
+- **otps**: cấu trúc lưu mã OTP.
+
+Migration trong `database/migrations` là nguồn định nghĩa schema. Quan hệ giữa các model được khai báo trong `app/Models`.
+
+## Các tuyến đường chính
+
+| Đường dẫn | Chức năng | Quyền truy cập |
+|---|---|---|
+| `/` hoặc `/products` | Trang cửa hàng/danh sách sản phẩm | Công khai |
+| `/products/{product}` | Chi tiết sản phẩm | Công khai |
+| `/register`, `/login` | Đăng ký và đăng nhập | Khách chưa đăng nhập |
+| `/cart` | Xem và chỉnh sửa giỏ hàng | Công khai để xem; cần đăng nhập để thêm sản phẩm |
+| `/checkout` | Xác nhận đơn hàng | Đã đăng nhập |
+| `/account` | Hồ sơ tài khoản | Đã đăng nhập |
+| `/account/orders` | Lịch sử mua hàng | Đã đăng nhập |
+| `/admin` | Dashboard quản trị | Quản trị viên |
+| `/admin/products` | Quản lý sản phẩm | Quản trị viên |
+| `/admin/orders` | Quản lý đơn hàng | Quản trị viên |
+| `/admin/customers` | Danh sách khách hàng | Quản trị viên |
+
+Route chi tiết và tên route được khai báo tại `routes/web.php`.
+
+## Lưu ý bảo mật và triển khai
+
+- Không commit `.env`, khóa ứng dụng, mật khẩu thật hoặc dữ liệu cá nhân lên Git.
+- Tắt `APP_DEBUG` và cấu hình `APP_ENV=production` khi triển khai.
+- Thay đổi thông tin đăng nhập quản trị mẫu trước khi công khai ứng dụng.
+- Cấu hình database, session, cache, queue, email và filesystem phù hợp với môi trường triển khai.
+- Chạy migration trên đúng database trước khi phục vụ ứng dụng; sao lưu dữ liệu trước khi thay đổi schema.
+- Ảnh tải lên cần filesystem `public` và liên kết `public/storage` được tạo bởi `php artisan storage:link`.
+- Seeder có thể ghi/cập nhật dữ liệu mẫu và tạo đơn hàng mẫu; chỉ chạy trên môi trường phù hợp.
