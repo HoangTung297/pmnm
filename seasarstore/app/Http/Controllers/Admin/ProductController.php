@@ -10,6 +10,7 @@ use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductSize;
+use App\Models\ProductSizeMapping;
 use App\Models\Team;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -211,32 +212,45 @@ class ProductController extends Controller
 
     private function syncStock(Product $product, array $stocks): void
     {
-        $product->sizeMappings()->delete();
-
         $validSizeIds = ProductSize::query()
             ->whereIn('size_id', array_keys($stocks))
             ->pluck('size_id')
             ->map(fn ($sizeId) => (int) $sizeId)
             ->all();
+        $validSizeIds = array_fill_keys($validSizeIds, true);
+        $existingMappings = $product->sizeMappings()->lockForUpdate()->get()->keyBy('size_id');
 
-        $mappings = [];
         foreach ($validSizeIds as $sizeId) {
             $quantity = (int) ($stocks[$sizeId] ?? $stocks[(string) $sizeId] ?? 0);
+            $mapping = $existingMappings->get($sizeId);
 
-            if ($quantity > 0) {
-                $mappings[] = [
-                    'product_id' => $product->product_id,
+            if ($mapping) {
+                ProductSizeMapping::query()
+                    ->where('product_id', $product->product_id)
+                    ->where('size_id', $sizeId)
+                    ->update([
+                        'stock_quantity' => $quantity,
+                        'is_active' => $quantity > 0,
+                    ]);
+            } elseif ($quantity > 0) {
+                $product->sizeMappings()->create([
                     'size_id' => $sizeId,
                     'stock_quantity' => $quantity,
                     'is_active' => true,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
+                ]);
             }
         }
 
-        if ($mappings) {
-            DB::table('product_size_mappings')->insert($mappings);
+        foreach ($existingMappings as $sizeId => $mapping) {
+            if (! isset($validSizeIds[(int) $sizeId])) {
+                ProductSizeMapping::query()
+                    ->where('product_id', $product->product_id)
+                    ->where('size_id', $sizeId)
+                    ->update([
+                        'stock_quantity' => 0,
+                        'is_active' => false,
+                    ]);
+            }
         }
     }
 

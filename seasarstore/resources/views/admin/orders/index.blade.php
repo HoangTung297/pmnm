@@ -41,7 +41,7 @@
                             <td><strong>{{ number_format((float) $order->total_price, 0, ',', '.') }}đ</strong></td>
                             <td>
                                 <span class="order-status-badge status-{{ strtolower($order->status) }}">{{ $statusLabels[$order->status] ?? $order->status }}</span>
-                                @if ($order->status !== 'Cancelled')
+                                @if (! empty($transitions[$order->status] ?? []))
                                     <form class="order-status-form" method="POST" action="{{ route('admin.orders.update', $order) }}">
                                         @csrf
                                         @method('PATCH')
@@ -57,8 +57,8 @@
                                         @endif
                                         <label class="sr-only" for="order-status-{{ $order->order_id }}">Trạng thái đơn #{{ $order->order_id }}</label>
                                         <select id="order-status-{{ $order->order_id }}" name="status" aria-label="Trạng thái đơn #{{ $order->order_id }}">
-                                            @foreach ($statusLabels as $value => $label)
-                                                <option value="{{ $value }}" @selected($order->status === $value)>{{ $label }}</option>
+                                            @foreach (array_merge([$order->status], $transitions[$order->status] ?? []) as $value)
+                                                <option value="{{ $value }}" @selected($order->status === $value)>{{ $statusLabels[$value] }}</option>
                                             @endforeach
                                         </select>
                                         <button type="submit">Lưu</button>

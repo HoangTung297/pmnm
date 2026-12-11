@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
@@ -28,6 +29,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::get('/orders/{order}', [CheckoutController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/cancel', [CheckoutController::class, 'cancel'])->name('orders.cancel');
 });
 
 Route::middleware('guest')->group(function (): void {
@@ -46,6 +48,20 @@ Route::middleware(['auth', 'admin'])
     ->name('admin.')
     ->group(function (): void {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/catalog/{catalogType}', [CatalogController::class, 'index'])
+            ->whereIn('catalogType', ['categories', 'brands', 'sizes'])
+            ->name('catalog.index');
+        Route::post('/catalog/{catalogType}', [CatalogController::class, 'store'])
+            ->whereIn('catalogType', ['categories', 'brands', 'sizes'])
+            ->name('catalog.store');
+        Route::patch('/catalog/{catalogType}/{id}', [CatalogController::class, 'update'])
+            ->whereIn('catalogType', ['categories', 'brands', 'sizes'])
+            ->whereNumber('id')
+            ->name('catalog.update');
+        Route::delete('/catalog/{catalogType}/{id}', [CatalogController::class, 'destroy'])
+            ->whereIn('catalogType', ['categories', 'brands', 'sizes'])
+            ->whereNumber('id')
+            ->name('catalog.destroy');
         Route::resource('products', AdminProductController::class)->except(['show']);
         Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');

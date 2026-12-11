@@ -4,13 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Models\OrderStatusHistory;
-use App\Models\ProductSizeMapping;
+use App\Services\OrderWorkflow;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -44,19 +41,21 @@ class OrderController extends Controller
             ->withQueryString();
 
         $statusLabels = Order::STATUSES;
+        $transitions = Order::TRANSITIONS;
 
-        return view('admin.orders.index', compact('orders', 'statusLabels'));
+        return view('admin.orders.index', compact('orders', 'statusLabels', 'transitions'));
     }
 
     public function show(Order $order): View
     {
         $order->load(['customer', 'details.product', 'details.size']);
         $statusLabels = Order::STATUSES;
+        $transitions = Order::TRANSITIONS;
 
-        return view('admin.orders.show', compact('order', 'statusLabels'));
+        return view('admin.orders.show', compact('order', 'statusLabels', 'transitions'));
     }
 
-    public function update(Request $request, Order $order): RedirectResponse
+    public function update(Request $request, Order $order, OrderWorkflow $workflow): RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', Rule::in(array_keys(Order::STATUSES))],
@@ -69,43 +68,14 @@ class OrderController extends Controller
             'status.in' => 'Trạng thái đơn hàng không hợp lệ.',
         ]);
 
-        DB::transaction(function () use ($order, $validated, $request): void {
-            $lockedOrder = Order::query()
-                ->whereKey($order->getKey())
-                ->lockForUpdate()
-                ->firstOrFail();
-            $newStatus = $validated['status'];
-
-            if ($lockedOrder->status === 'Cancelled' && $newStatus !== 'Cancelled') {
-                throw ValidationException::withMessages([
-                    'status' => 'Đơn hàng đã hủy không thể chuyển sang trạng thái khác.',
-                ]);
-            }
-
-            if ($newStatus === 'Cancelled' && $lockedOrder->status !== 'Cancelled') {
-                foreach ($lockedOrder->details()->get() as $detail) {
-                    ProductSizeMapping::query()
-                        ->where('product_id', $detail->product_id)
-                        ->where('size_id', $detail->size_id)
-                        ->increment('stock_quantity', $detail->quantity);
-                }
-            }
-
-            $statusChanged = $lockedOrder->status !== $newStatus;
-            $lockedOrder->status = $newStatus;
-            $lockedOrder->save();
-
-            if ($statusChanged) {
-                OrderStatusHistory::create([
-                    'order_id' => $lockedOrder->order_id,
-                    'status' => $newStatus,
-                    'note' => $newStatus === 'Cancelled'
-                        ? 'Đơn hàng đã bị hủy bởi quản trị viên.'
-                        : 'Trạng thái đơn hàng được cập nhật bởi quản trị viên.',
-                    'changed_by' => $request->user()->account_id,
-                ]);
-            }
-        });
+        $workflow->transition(
+            $order,
+            $validated['status'],
+            $request->user(),
+            $validated['status'] === 'Cancelled'
+                ? 'Đơn hàng đã bị hủy bởi quản trị viên.'
+                : 'Trạng thái đơn hàng được cập nhật bởi quản trị viên.',
+        );
 
         if ($request->boolean('return_to_index')) {
             return to_route('admin.orders.index', array_filter([

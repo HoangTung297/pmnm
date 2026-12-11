@@ -15,6 +15,13 @@
             {{ session('success') ?? session('error') }}
         </div>
     @endif
+    @if ($errors->any())
+        <div class="shell store-flash store-flash-error" role="alert">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
 
     <main>
         @yield('content')

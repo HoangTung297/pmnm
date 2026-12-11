@@ -97,6 +97,30 @@ class AdminOrderManagementTest extends TestCase
         ]);
     }
 
+    public function test_admin_order_transitions_must_follow_the_fulfillment_flow(): void
+    {
+        $admin = $this->createAdmin();
+        [$order] = $this->createOrder();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.update', $order), ['status' => 'Shipping'])
+            ->assertSessionHasErrors('status');
+
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.update', $order), ['status' => 'Confirmed'])
+            ->assertRedirect(route('admin.orders.show', $order));
+
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.update', $order), ['status' => 'Shipping'])
+            ->assertRedirect(route('admin.orders.show', $order));
+
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.update', $order), ['status' => 'Confirmed'])
+            ->assertSessionHasErrors('status');
+
+        $this->assertSame('Shipping', $order->fresh()->status);
+    }
+
     public function test_non_admin_cannot_manage_orders(): void
     {
         $customer = Account::create([

@@ -58,24 +58,24 @@
             <section class="panel order-status-panel">
                 <p class="admin-kicker">FULFILLMENT</p>
                 <h2>Cập nhật trạng thái</h2>
-                @if ($order->status === 'Cancelled')
-                    <p class="order-terminal-note">Đơn hàng đã hủy, không thể chuyển sang trạng thái khác.</p>
+                @if (empty($transitions[$order->status] ?? []))
+                    <p class="order-terminal-note">
+                        {{ $order->status === 'Cancelled' ? 'Đơn hàng đã hủy, không thể chuyển sang trạng thái khác.' : 'Đơn hàng đã hoàn tất, không còn trạng thái xử lý tiếp theo.' }}
+                    </p>
                 @else
                     <form method="POST" action="{{ route('admin.orders.update', $order) }}">
                         @csrf
                         @method('PATCH')
                         <label for="order-status">Trạng thái đơn hàng</label>
                         <select id="order-status" name="status" required>
-                            @foreach ($statusLabels as $value => $label)
-                                <option value="{{ $value }}" @selected($order->status === $value)>{{ $label }}</option>
+                            @foreach (array_merge([$order->status], $transitions[$order->status] ?? []) as $value)
+                                <option value="{{ $value }}" @selected($order->status === $value)>{{ $statusLabels[$value] }}</option>
                             @endforeach
                         </select>
                         @error('status') <p class="field-error" role="alert">{{ $message }}</p> @enderror
                         <button class="primary-button" type="submit">Cập nhật trạng thái</button>
                     </form>
-                    @if ($order->status !== 'Cancelled')
-                        <p class="order-cancel-note">Hủy đơn sẽ hoàn lại số lượng sản phẩm vào tồn kho.</p>
-                    @endif
+                    <p class="order-cancel-note">Hủy đơn ở giai đoạn cho phép sẽ hoàn lại số lượng sản phẩm vào tồn kho.</p>
                 @endif
             </section>
         </aside>

@@ -31,6 +31,12 @@
                         <span class="account-order-status status-{{ strtolower($order->status) }}">{{ $statusLabels[$order->status] ?? $order->status }}</span>
                         <strong class="account-order-total">{{ number_format((float) $order->total_price, 0, ',', '.') }}đ</strong>
                         <a class="account-order-track" href="{{ route('orders.show', $order) }}">Theo dõi đơn <span aria-hidden="true">→</span></a>
+                        @if ($order->status === 'Pending')
+                            <form method="POST" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
+                                @csrf
+                                <button class="account-order-cancel" type="submit">Hủy đơn</button>
+                            </form>
+                        @endif
                     </article>
                 @endforeach
             </div>

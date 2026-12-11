@@ -16,6 +16,14 @@ class Order extends Model
         'Cancelled' => 'Đã hủy',
     ];
 
+    public const TRANSITIONS = [
+        'Pending' => ['Confirmed', 'Cancelled'],
+        'Confirmed' => ['Shipping', 'Cancelled'],
+        'Shipping' => ['Completed'],
+        'Completed' => [],
+        'Cancelled' => [],
+    ];
+
     protected $table = 'orders';
 
     protected $primaryKey = 'order_id';

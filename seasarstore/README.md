@@ -26,17 +26,20 @@ SEASAR là ứng dụng thương mại điện tử xây dựng bằng Laravel, 
 - Cập nhật hồ sơ và đổi mật khẩu.
 - Thêm sản phẩm vào giỏ hàng, đổi kích cỡ, cập nhật số lượng và xóa sản phẩm.
 - Đặt hàng, xem chi tiết đơn, theo dõi trạng thái và xem lịch sử đơn hàng.
+- Tự hủy đơn hàng khi đơn còn ở trạng thái chờ xác nhận.
 - Quy trình thanh toán hiện hỗ trợ **thanh toán khi nhận hàng (COD)**.
 
 ### Quản trị viên
 
 - Xem tổng quan sản phẩm, khách hàng, đơn hàng và sản phẩm sắp hết hàng.
 - Quản lý sản phẩm: thêm, xem danh sách, sửa và xóa sản phẩm phù hợp điều kiện.
+- Quản lý danh mục, thương hiệu và kích cỡ; không cho xóa dữ liệu đang được sản phẩm, giỏ hàng hoặc đơn hàng sử dụng.
 - Quản lý ảnh chính và tồn kho theo kích cỡ; kiểm tra kích cỡ phù hợp với danh mục.
 - Tìm kiếm và phân trang danh sách sản phẩm.
 - Xem danh sách khách hàng.
 - Tìm kiếm, lọc trạng thái, xem chi tiết và cập nhật trạng thái đơn hàng.
-- Hủy đơn sẽ hoàn lại tồn kho; đơn đã hủy không thể mở lại.
+- Cập nhật trạng thái theo luồng chờ xác nhận → đã xác nhận → đang giao → hoàn thành; hủy đơn được phép trước khi giao và hoàn lại tồn kho.
+- Đơn đã hoàn thành hoặc đã hủy là trạng thái cuối, không thể mở lại.
 
 Các trang quản trị yêu cầu đăng nhập bằng tài khoản có quyền quản trị. Giỏ hàng được lưu theo phiên làm việc; người dùng cần đăng nhập để thêm sản phẩm và đặt hàng.
 
@@ -218,8 +221,10 @@ Migration trong `database/migrations` là nguồn định nghĩa schema. Quan h�
 | `/account/orders` | Lịch sử mua hàng | Đã đăng nhập |
 | `/admin` | Dashboard quản trị | Quản trị viên |
 | `/admin/products` | Quản lý sản phẩm | Quản trị viên |
+| `/admin/catalog/{categories,brands,sizes}` | Quản lý danh mục, thương hiệu và kích cỡ | Quản trị viên |
 | `/admin/orders` | Quản lý đơn hàng | Quản trị viên |
 | `/admin/customers` | Danh sách khách hàng | Quản trị viên |
+| `/orders/{order}/cancel` | Hủy đơn đang chờ xác nhận | Chủ đơn đã đăng nhập |
 
 Route chi tiết và tên route được khai báo tại `routes/web.php`.
 
