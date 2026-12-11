@@ -3,15 +3,15 @@
         <button class="menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false" data-menu-toggle>
             <span></span><span></span><span></span>
         </button>
-        <a class="brand" href="{{ url('/') }}" aria-label="SEASAR trang chủ">
-            <span class="brand-mark">S</span>
-            <span>SEASAR<span class="brand-dot">.</span></span>
+        <a class="brand" href="{{ url('/') }}" aria-label="{{ $storeSettings?->store_name ?: 'SEASAR' }} trang chủ">
+            <span class="brand-mark">{{ mb_strtoupper(mb_substr($storeSettings?->store_name ?: 'SEASAR', 0, 1)) }}</span>
+            <span>{{ $storeSettings?->store_name ?: 'SEASAR' }}<span class="brand-dot">.</span></span>
         </a>
         <nav class="main-nav" data-mobile-menu>
             <a class="{{ request()->routeIs('home', 'seasarstore') ? 'active' : '' }}" href="{{ route('home') }}">Trang chủ</a>
             <a class="{{ request()->routeIs('products.index', 'products.show') ? 'active' : '' }}" href="{{ route('products.index') }}">Sản phẩm</a>
             <a href="{{ route('home') }}#categories">Danh mục</a>
-            <a href="{{ route('home') }}#story">Về SEASAR</a>
+            <a href="{{ route('home') }}#story">Về {{ $storeSettings?->store_name ?: 'SEASAR' }}</a>
         </nav>
         <div class="nav-actions">
             @auth

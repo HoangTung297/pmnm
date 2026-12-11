@@ -43,6 +43,11 @@ class AdminStoreSettingsTest extends TestCase
             'currency' => 'VND',
             'shipping_fee' => 45000,
         ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('SEASAR Football')
+            ->assertSee('mailto:store@example.test');
     }
 
     public function test_store_settings_validate_email_currency_and_nonnegative_shipping(): void
@@ -61,7 +66,7 @@ class AdminStoreSettingsTest extends TestCase
             ->put(route('admin.settings.update'), [
                 'store_name' => 'SEASAR',
                 'store_email' => 'not-an-email',
-                'currency' => 'vietnam',
+                'currency' => 'USD',
                 'shipping_fee' => -1,
             ])
             ->assertRedirect(route('admin.settings.edit'))

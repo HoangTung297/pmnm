@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Customer;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,22 @@ class CustomerController extends Controller
                         ->orWhere('email', 'like', "%{$search}%");
                 });
             })
-            ->when($validated['status'] ?? null, fn ($query, string $status) => $query->where('status', $status === 'active'))
+            ->when($validated['status'] ?? null, function (Builder $query, string $status): void {
+                if ($status === 'active') {
+                    $query->where('customers.status', true)
+                        ->where(function (Builder $query): void {
+                            $query->whereDoesntHave('account')
+                                ->orWhereHas('account', fn (Builder $accountQuery) => $accountQuery->where('status', true));
+                        });
+
+                    return;
+                }
+
+                $query->where(function (Builder $query): void {
+                    $query->where('customers.status', false)
+                        ->orWhereHas('account', fn (Builder $accountQuery) => $accountQuery->where('status', false));
+                });
+            })
             ->latest('customer_id')
             ->paginate(15)
             ->withQueryString();

@@ -41,7 +41,7 @@ SEASAR là ứng dụng thương mại điện tử xây dựng bằng Laravel, 
 - Tìm kiếm, lọc trạng thái, xem hồ sơ và lịch sử đơn hàng của khách; khóa/mở khóa tài khoản khách hàng đồng bộ với tài khoản đăng nhập.
 - Tìm kiếm, lọc trạng thái, xem chi tiết và cập nhật trạng thái đơn hàng.
 - Cập nhật trạng thái theo luồng chờ xác nhận → đã xác nhận → đang giao → hoàn thành; hủy đơn được phép trước khi giao và hoàn lại tồn kho.
-- Cấu hình tên cửa hàng, email, tiền tệ và phí vận chuyển dùng khi thanh toán.
+- Cấu hình tên/email cửa hàng dùng trên giao diện, cùng phí vận chuyển cho đơn hàng mới. Giá hiện chỉ hỗ trợ VND.
 - Đơn đã hoàn thành hoặc đã hủy là trạng thái cuối, không thể mở lại.
 
 Các trang quản trị yêu cầu đăng nhập bằng tài khoản có quyền quản trị. Giỏ hàng được lưu theo phiên làm việc; người dùng cần đăng nhập để thêm sản phẩm và đặt hàng. Mật khẩu đăng ký và đặt lại phải có ít nhất 8 ký tự. Khi hủy đơn đang chờ, tồn kho được hoàn lại và kích cỡ của sản phẩm được bật bán trở lại.

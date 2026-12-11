@@ -82,6 +82,39 @@ class AdminCustomerManagementTest extends TestCase
         $this->assertTrue($admin->fresh()->status);
     }
 
+    public function test_customer_status_filter_matches_the_combined_display_status(): void
+    {
+        $admin = $this->createAdmin();
+        $account = Account::create([
+            'username' => 'legacy-locked-customer',
+            'full_name' => 'Legacy Customer',
+            'email' => 'legacy@example.test',
+            'password' => Hash::make('password123'),
+            'status' => false,
+            'is_super_admin' => false,
+        ]);
+        Customer::create([
+            'account_id' => $account->account_id,
+            'full_name' => 'Legacy Customer',
+            'address' => 'Hà Nội',
+            'phone' => '0901111222',
+            'email' => 'legacy@example.test',
+            'password' => Hash::make('password123'),
+            'status' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.customers.index', ['status' => 'locked']))
+            ->assertOk()
+            ->assertSee('Legacy Customer')
+            ->assertSee('Đã khóa');
+
+        $this->actingAs($admin)
+            ->get(route('admin.customers.index', ['status' => 'active']))
+            ->assertOk()
+            ->assertDontSee('Legacy Customer');
+    }
+
     private function createAdmin(): Account
     {
         return Account::create([

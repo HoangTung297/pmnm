@@ -1,7 +1,7 @@
 <footer class="site-footer" id="newsletter">
     <div class="shell footer-grid">
         <div class="footer-brand">
-            <a class="brand brand-light" href="{{ url('/') }}"><span class="brand-mark">S</span><span>SEASAR<span class="brand-dot">.</span></span></a>
+            <a class="brand brand-light" href="{{ url('/') }}"><span class="brand-mark">{{ mb_strtoupper(mb_substr($storeSettings?->store_name ?: 'SEASAR', 0, 1)) }}</span><span>{{ $storeSettings?->store_name ?: 'SEASAR' }}<span class="brand-dot">.</span></span></a>
             <p>Đồ bóng đá cho những người luôn muốn chơi thêm một trận.</p>
             <div class="social-links" aria-label="Mạng xã hội">
                 <a href="#instagram" aria-label="Instagram">ig</a>
@@ -20,7 +20,11 @@
             <h3>Hỗ trợ</h3>
             <a href="#size">Hướng dẫn chọn size</a>
             <a href="#shipping">Vận chuyển & đổi trả</a>
-            <a href="#contact">Liên hệ với SEASAR</a>
+            @if ($storeSettings?->store_email)
+                <a href="mailto:{{ $storeSettings->store_email }}">{{ $storeSettings->store_email }}</a>
+            @else
+                <a href="#contact">Liên hệ với {{ $storeSettings?->store_name ?: 'SEASAR' }}</a>
+            @endif
             <a href="#faq">Câu hỏi thường gặp</a>
         </div>
         <div class="footer-signup">
@@ -34,7 +38,7 @@
         </div>
     </div>
     <div class="shell footer-bottom">
-        <span>© {{ date('Y') }} SEASAR Supply Co.</span>
+        <span>© {{ date('Y') }} {{ $storeSettings?->store_name ?: 'SEASAR' }}</span>
         <span>Made for the next play.</span>
     </div>
 </footer>

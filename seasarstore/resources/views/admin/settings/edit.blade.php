@@ -28,8 +28,11 @@
                 </div>
                 <div class="form-field">
                     <label for="currency">Mã tiền tệ</label>
-                    <input id="currency" name="currency" value="{{ old('currency', $settings->currency ?: 'VND') }}" maxlength="3" pattern="[A-Z]{3}" required>
+                    <select id="currency" name="currency" required>
+                        <option value="VND" selected>VND — Đồng Việt Nam</option>
+                    </select>
                     @error('currency')<small class="field-error">{{ $message }}</small>@enderror
+                    <small class="form-help">Hiện tại giá sản phẩm và đơn hàng chỉ hỗ trợ VND.</small>
                 </div>
                 <div class="form-field">
                     <label for="shipping_fee">Phí vận chuyển (VNĐ)</label>

@@ -7,6 +7,7 @@ use App\Models\SystemSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
@@ -28,10 +29,10 @@ class SettingsController extends Controller
         $validated = $request->validate([
             'store_name' => ['required', 'string', 'max:255'],
             'store_email' => ['nullable', 'email', 'max:255'],
-            'currency' => ['required', 'string', 'size:3', 'regex:/^[A-Z]{3}$/'],
+            'currency' => ['required', Rule::in(['VND'])],
             'shipping_fee' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
         ], [
-            'currency.regex' => 'Mã tiền tệ phải gồm 3 chữ cái in hoa.',
+            'currency.in' => 'Hiện tại cửa hàng chỉ hỗ trợ đồng Việt Nam (VND).',
         ]);
 
         DB::transaction(function () use ($validated): void {
