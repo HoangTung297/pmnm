@@ -23,8 +23,8 @@ class AccountRegistrationTest extends TestCase
             'full_name' => 'Nguyễn Văn An',
             'email' => 'an@gmail.com',
             'phone' => '0901234567',
-            'password' => 'x',
-            'password_confirmation' => 'x',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
         ])
             ->assertRedirect(route('seasarstore'))
             ->assertSessionHas('success', 'Tạo tài khoản thành công.');
@@ -34,7 +34,7 @@ class AccountRegistrationTest extends TestCase
         $this->assertSame('Nguyễn Văn An', $account->full_name);
         $this->assertSame('0901234567', $account->phone);
         $this->assertFalse($account->is_super_admin);
-        $this->assertTrue(Hash::check('x', $account->password));
+        $this->assertTrue(Hash::check('password123', $account->password));
         $this->assertDatabaseMissing('customers', ['email' => 'an@gmail.com']);
     }
 
@@ -72,6 +72,22 @@ class AccountRegistrationTest extends TestCase
             ->assertSessionHasErrors(['password']);
 
         $this->assertDatabaseMissing('accounts', ['email' => 'new@gmail.com']);
+    }
+
+    public function test_registration_rejects_passwords_shorter_than_eight_characters(): void
+    {
+        $this->from(route('register'))
+            ->post(route('register.store'), [
+                'full_name' => 'Tài khoản mới',
+                'email' => 'short-password@gmail.com',
+                'phone' => '0901234569',
+                'password' => 'short',
+                'password_confirmation' => 'short',
+            ])
+            ->assertRedirect(route('register'))
+            ->assertSessionHasErrors('password');
+
+        $this->assertDatabaseMissing('accounts', ['email' => 'short-password@gmail.com']);
     }
 
     public function test_registration_requires_phone_and_gmail_address(): void

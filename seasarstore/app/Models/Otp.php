@@ -13,6 +13,7 @@ class Otp extends Model
     protected $fillable = [
         'email',
         'otp_code',
+        'otp_hash',
         'purpose',
         'expiry_time',
         'is_used',

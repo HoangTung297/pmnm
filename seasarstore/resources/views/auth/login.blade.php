@@ -22,6 +22,7 @@
             <label for="password">Mật khẩu</label>
             <input id="password" name="password" type="password" required>
             @error('password') <p class="field-error">{{ $message }}</p> @enderror
+            <a class="login-forgot-link" href="{{ route('password.request') }}">Quên mật khẩu?</a>
 
             <button class="primary-button" type="submit">Đăng nhập <span>↗</span></button>
         </form>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -37,6 +38,10 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [AuthController::class, 'store'])->name('login.store');
     Route::get('/register', [AuthController::class, 'showRegistrationForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendPasswordResetCode'])->middleware('throttle:3,1')->name('password.email');
+    Route::get('/reset-password', [AuthController::class, 'showResetPasswordForm'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1')->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'destroy'])
@@ -49,21 +54,25 @@ Route::middleware(['auth', 'admin'])
     ->group(function (): void {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/catalog/{catalogType}', [CatalogController::class, 'index'])
-            ->whereIn('catalogType', ['categories', 'brands', 'sizes'])
+            ->whereIn('catalogType', ['categories', 'brands', 'sizes', 'leagues', 'teams'])
             ->name('catalog.index');
         Route::post('/catalog/{catalogType}', [CatalogController::class, 'store'])
-            ->whereIn('catalogType', ['categories', 'brands', 'sizes'])
+            ->whereIn('catalogType', ['categories', 'brands', 'sizes', 'leagues', 'teams'])
             ->name('catalog.store');
         Route::patch('/catalog/{catalogType}/{id}', [CatalogController::class, 'update'])
-            ->whereIn('catalogType', ['categories', 'brands', 'sizes'])
+            ->whereIn('catalogType', ['categories', 'brands', 'sizes', 'leagues', 'teams'])
             ->whereNumber('id')
             ->name('catalog.update');
         Route::delete('/catalog/{catalogType}/{id}', [CatalogController::class, 'destroy'])
-            ->whereIn('catalogType', ['categories', 'brands', 'sizes'])
+            ->whereIn('catalogType', ['categories', 'brands', 'sizes', 'leagues', 'teams'])
             ->whereNumber('id')
             ->name('catalog.destroy');
         Route::resource('products', AdminProductController::class)->except(['show']);
         Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+        Route::get('/customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
+        Route::patch('/customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
+        Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
         Route::patch('/orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');

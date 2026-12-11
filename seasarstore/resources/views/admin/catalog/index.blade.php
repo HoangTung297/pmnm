@@ -12,7 +12,7 @@
     </div>
 
     <nav class="catalog-tabs" aria-label="Danh mục dữ liệu sản phẩm">
-        @foreach (['categories' => 'Danh mục', 'brands' => 'Thương hiệu', 'sizes' => 'Kích cỡ'] as $type => $label)
+        @foreach (['categories' => 'Danh mục', 'brands' => 'Thương hiệu', 'sizes' => 'Kích cỡ', 'leagues' => 'Giải đấu', 'teams' => 'Đội bóng'] as $type => $label)
             <a class="{{ $catalogType === $type ? 'active' : '' }}" href="{{ route('admin.catalog.index', $type) }}">{{ $label }}</a>
         @endforeach
     </nav>
@@ -25,14 +25,16 @@
                 <div class="form-field">
                     <label for="new-{{ $field['name'] }}">{{ $field['label'] }}</label>
                     @if ($field['type'] === 'select')
-                        <select id="new-{{ $field['name'] }}" name="{{ $field['name'] }}" required>
-                            <option value="">Chọn {{ mb_strtolower($field['label']) }}</option>
+                        <select id="new-{{ $field['name'] }}" name="{{ $field['name'] }}" @required($field['name'] === $catalog['name_field'])>
+                            @if (! array_key_exists('', $field['options']))
+                                <option value="">Chọn {{ mb_strtolower($field['label']) }}</option>
+                            @endif
                             @foreach ($field['options'] as $value => $label)
-                                <option value="{{ $value }}" @selected(old($field['name']) === $value)>{{ $label }}</option>
+                                <option value="{{ $value }}" @selected((string) old($field['name']) === (string) $value)>{{ $label }}</option>
                             @endforeach
                         </select>
                     @else
-                        <input id="new-{{ $field['name'] }}" name="{{ $field['name'] }}" value="{{ old($field['name']) }}" @required($field['name'] === $catalog['name_field']) @if ($field['name'] === $catalog['name_field']) maxlength="{{ $catalogType === 'sizes' ? 20 : 100 }}" @endif>
+                        <input id="new-{{ $field['name'] }}" name="{{ $field['name'] }}" type="{{ $field['type'] === 'url' ? 'url' : 'text' }}" value="{{ old($field['name']) }}" @required($field['name'] === $catalog['name_field']) @if ($field['name'] === $catalog['name_field']) maxlength="{{ $catalogType === 'sizes' ? 20 : 100 }}" @endif>
                     @endif
                     @error($field['name'])<small class="field-error">{{ $message }}</small>@enderror
                 </div>
@@ -55,13 +57,13 @@
                             @foreach ($catalog['fields'] as $field)
                                 <td>
                                     @if ($field['type'] === 'select')
-                                        <select form="{{ $formId }}" name="{{ $field['name'] }}" aria-label="{{ $field['label'] }} {{ $record->{$catalog['name_field']} }}" required>
+                                        <select form="{{ $formId }}" name="{{ $field['name'] }}" aria-label="{{ $field['label'] }} {{ $record->{$catalog['name_field']} }}" @required($field['name'] === $catalog['name_field'])>
                                             @foreach ($field['options'] as $value => $label)
-                                                <option value="{{ $value }}" @selected($record->{$field['name']} === $value)>{{ $label }}</option>
+                                                <option value="{{ $value }}" @selected((string) $record->{$field['name']} === (string) $value)>{{ $label }}</option>
                                             @endforeach
                                         </select>
                                     @else
-                                        <input form="{{ $formId }}" name="{{ $field['name'] }}" value="{{ $record->{$field['name']} }}" aria-label="{{ $field['label'] }} {{ $record->{$catalog['name_field']} }}" @required($field['name'] === $catalog['name_field']) @if ($field['name'] === $catalog['name_field']) maxlength="{{ $catalogType === 'sizes' ? 20 : 100 }}" @endif>
+                                        <input form="{{ $formId }}" name="{{ $field['name'] }}" type="{{ $field['type'] === 'url' ? 'url' : 'text' }}" value="{{ $record->{$field['name']} }}" aria-label="{{ $field['label'] }} {{ $record->{$catalog['name_field']} }}" @required($field['name'] === $catalog['name_field']) @if ($field['name'] === $catalog['name_field']) maxlength="{{ $catalogType === 'sizes' ? 20 : 100 }}" @endif>
                                     @endif
                                 </td>
                             @endforeach

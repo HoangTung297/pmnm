@@ -28,7 +28,7 @@
             @error('phone') <p class="field-error" role="alert">{{ $message }}</p> @enderror
 
             <label for="password">Mật khẩu</label>
-            <input id="password" name="password" type="password" autocomplete="new-password" required>
+            <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
             @error('password') <p class="field-error" role="alert">{{ $message }}</p> @enderror
 
             <label for="password_confirmation">Xác nhận mật khẩu</label>

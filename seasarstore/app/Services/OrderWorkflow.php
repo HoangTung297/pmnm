@@ -17,8 +17,7 @@ class OrderWorkflow
         ?Account $actor,
         string $note,
         bool $customerInitiated = false,
-    ): Order
-    {
+    ): Order {
         return DB::transaction(function () use ($order, $newStatus, $actor, $note, $customerInitiated): Order {
             $lockedOrder = Order::query()
                 ->whereKey($order->getKey())
@@ -73,7 +72,10 @@ class OrderWorkflow
             ProductSizeMapping::query()
                 ->where('product_id', $detail->product_id)
                 ->where('size_id', $detail->size_id)
-                ->increment('stock_quantity', $detail->quantity);
+                ->increment('stock_quantity', $detail->quantity, [
+                    'is_active' => true,
+                    'updated_at' => now(),
+                ]);
         }
     }
 }

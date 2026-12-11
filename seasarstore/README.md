@@ -23,6 +23,7 @@ SEASAR là ứng dụng thương mại điện tử xây dựng bằng Laravel, 
 - Tìm kiếm sản phẩm; lọc theo danh mục, thương hiệu và khoảng giá; sắp xếp theo giá, tên hoặc sản phẩm mới.
 - Xem giá khuyến mãi, hình ảnh, kích cỡ và tồn kho theo kích cỡ.
 - Đăng ký, đăng nhập và đăng xuất tài khoản.
+- Khôi phục mật khẩu bằng mã xác minh gửi qua email; mã hết hạn sau 10 phút và bị khóa sau 5 lần nhập sai.
 - Cập nhật hồ sơ và đổi mật khẩu.
 - Thêm sản phẩm vào giỏ hàng, đổi kích cỡ, cập nhật số lượng và xóa sản phẩm.
 - Đặt hàng, xem chi tiết đơn, theo dõi trạng thái và xem lịch sử đơn hàng.
@@ -34,14 +35,16 @@ SEASAR là ứng dụng thương mại điện tử xây dựng bằng Laravel, 
 - Xem tổng quan sản phẩm, khách hàng, đơn hàng và sản phẩm sắp hết hàng.
 - Quản lý sản phẩm: thêm, xem danh sách, sửa và xóa sản phẩm phù hợp điều kiện.
 - Quản lý danh mục, thương hiệu và kích cỡ; không cho xóa dữ liệu đang được sản phẩm, giỏ hàng hoặc đơn hàng sử dụng.
+- Quản lý giải đấu và đội bóng; có thể để đội bóng không thuộc giải đấu, còn dữ liệu được sản phẩm sử dụng sẽ được bảo vệ khỏi thao tác xóa hoặc đổi tên.
 - Quản lý ảnh chính và tồn kho theo kích cỡ; kiểm tra kích cỡ phù hợp với danh mục.
 - Tìm kiếm và phân trang danh sách sản phẩm.
-- Xem danh sách khách hàng.
+- Tìm kiếm, lọc trạng thái, xem hồ sơ và lịch sử đơn hàng của khách; khóa/mở khóa tài khoản khách hàng đồng bộ với tài khoản đăng nhập.
 - Tìm kiếm, lọc trạng thái, xem chi tiết và cập nhật trạng thái đơn hàng.
 - Cập nhật trạng thái theo luồng chờ xác nhận → đã xác nhận → đang giao → hoàn thành; hủy đơn được phép trước khi giao và hoàn lại tồn kho.
+- Cấu hình tên cửa hàng, email, tiền tệ và phí vận chuyển dùng khi thanh toán.
 - Đơn đã hoàn thành hoặc đã hủy là trạng thái cuối, không thể mở lại.
 
-Các trang quản trị yêu cầu đăng nhập bằng tài khoản có quyền quản trị. Giỏ hàng được lưu theo phiên làm việc; người dùng cần đăng nhập để thêm sản phẩm và đặt hàng.
+Các trang quản trị yêu cầu đăng nhập bằng tài khoản có quyền quản trị. Giỏ hàng được lưu theo phiên làm việc; người dùng cần đăng nhập để thêm sản phẩm và đặt hàng. Mật khẩu đăng ký và đặt lại phải có ít nhất 8 ký tự. Khi hủy đơn đang chờ, tồn kho được hoàn lại và kích cỡ của sản phẩm được bật bán trở lại.
 
 ## Công nghệ
 
@@ -116,6 +119,10 @@ Các lệnh dưới đây dùng PowerShell và giả sử terminal đang ở th�
 
    Mở địa chỉ được Artisan hiển thị (mặc định là `http://127.0.0.1:8000`).
 
+### Cấu hình email khôi phục mật khẩu
+
+Môi trường mẫu đặt `MAIL_MAILER=log`; mã xác minh sẽ được ghi vào log ứng dụng thay vì gửi email thật. Để gửi email khi chạy local hoặc production, cấu hình các biến `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` và `MAIL_FROM_NAME` trong `.env` theo nhà cung cấp SMTP. Sau khi đổi cấu hình, chạy `php artisan config:clear` nếu ứng dụng đang cache cấu hình.
+
 ### Chế độ phát triển giao diện
 
 Khi cần Vite tự động cập nhật CSS/JavaScript, chạy máy chủ Laravel và Vite ở hai terminal riêng:
@@ -168,7 +175,7 @@ Hoặc dùng script Composer:
 composer test
 ```
 
-Kiểm thử sử dụng SQLite trong bộ nhớ và bao gồm các luồng đăng ký/đăng nhập, phân quyền quản trị, danh mục và lọc sản phẩm, giỏ hàng, thanh toán, quản lý đơn hàng, tồn kho và seeder.
+Kiểm thử sử dụng SQLite trong bộ nhớ và bao gồm các luồng đăng ký/đăng nhập/khôi phục mật khẩu, phân quyền quản trị, quản lý danh mục/khách hàng/cài đặt cửa hàng, lọc sản phẩm, giỏ hàng, thanh toán, quản lý đơn hàng và hoàn tồn kho.
 
 ## Cấu trúc dự án
 
@@ -204,7 +211,7 @@ Các bảng nghiệp vụ chính:
 - **carts**, **cart_items**: cấu trúc giỏ hàng trong database; luồng giỏ hàng hiện tại của ứng dụng lưu giỏ trong session.
 - **orders**, **order_details**, **order_status_histories**: đơn hàng, dòng sản phẩm và lịch sử trạng thái.
 - **system_settings**: thông tin cửa hàng và phí vận chuyển.
-- **otps**: cấu trúc lưu mã OTP.
+- **otps**: mã xác minh và thời hạn sử dụng; mã khôi phục được lưu dạng băm cùng số lần nhập sai.
 
 Migration trong `database/migrations` là nguồn định nghĩa schema. Quan hệ giữa các model được khai báo trong `app/Models`.
 
@@ -215,15 +222,17 @@ Migration trong `database/migrations` là nguồn định nghĩa schema. Quan h�
 | `/` hoặc `/products` | Trang cửa hàng/danh sách sản phẩm | Công khai |
 | `/products/{product}` | Chi tiết sản phẩm | Công khai |
 | `/register`, `/login` | Đăng ký và đăng nhập | Khách chưa đăng nhập |
+| `/forgot-password`, `/reset-password` | Yêu cầu mã và đặt lại mật khẩu | Khách chưa đăng nhập |
 | `/cart` | Xem và chỉnh sửa giỏ hàng | Công khai để xem; cần đăng nhập để thêm sản phẩm |
 | `/checkout` | Xác nhận đơn hàng | Đã đăng nhập |
 | `/account` | Hồ sơ tài khoản | Đã đăng nhập |
 | `/account/orders` | Lịch sử mua hàng | Đã đăng nhập |
 | `/admin` | Dashboard quản trị | Quản trị viên |
 | `/admin/products` | Quản lý sản phẩm | Quản trị viên |
-| `/admin/catalog/{categories,brands,sizes}` | Quản lý danh mục, thương hiệu và kích cỡ | Quản trị viên |
+| `/admin/catalog/{categories,brands,sizes,leagues,teams}` | Quản lý danh mục sản phẩm | Quản trị viên |
 | `/admin/orders` | Quản lý đơn hàng | Quản trị viên |
 | `/admin/customers` | Danh sách khách hàng | Quản trị viên |
+| `/admin/settings` | Cài đặt cửa hàng và phí vận chuyển | Quản trị viên |
 | `/orders/{order}/cancel` | Hủy đơn đang chờ xác nhận | Chủ đơn đã đăng nhập |
 
 Route chi tiết và tên route được khai báo tại `routes/web.php`.

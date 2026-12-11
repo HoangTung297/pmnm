@@ -129,7 +129,8 @@ class OrderCancellationTest extends TestCase
         $this->assertDatabaseHas('product_size_mappings', [
             'product_id' => $product->product_id,
             'size_id' => $mapping->size_id,
-            'is_active' => false,
+            'stock_quantity' => 2,
+            'is_active' => true,
         ]);
     }
 

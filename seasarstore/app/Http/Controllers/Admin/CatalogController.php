@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\CartItem;
 use App\Models\Category;
+use App\Models\League;
 use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\ProductSize;
 use App\Models\ProductSizeMapping;
+use App\Models\Team;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -135,6 +137,34 @@ class CatalogController extends Controller
                 'order_by' => 'size_type',
                 'secondary_order_by' => 'size_name',
             ],
+            'leagues' => [
+                'model' => League::class,
+                'label' => 'Giải đấu',
+                'singular' => 'giải đấu',
+                'name_field' => 'league_name',
+                'fields' => [
+                    ['name' => 'league_name', 'label' => 'Tên giải đấu', 'type' => 'text'],
+                    ['name' => 'country', 'label' => 'Quốc gia/khu vực', 'type' => 'text'],
+                    ['name' => 'type', 'label' => 'Loại giải', 'type' => 'text'],
+                    ['name' => 'logo_url', 'label' => 'URL logo', 'type' => 'url'],
+                ],
+                'search_fields' => ['league_name', 'country', 'type'],
+                'order_by' => 'league_name',
+            ],
+            'teams' => [
+                'model' => Team::class,
+                'label' => 'Đội bóng',
+                'singular' => 'đội bóng',
+                'name_field' => 'team_name',
+                'fields' => [
+                    ['name' => 'team_name', 'label' => 'Tên đội bóng', 'type' => 'text'],
+                    ['name' => 'league_id', 'label' => 'Giải đấu', 'type' => 'select', 'options' => ['' => 'Không thuộc giải đấu'] + League::query()->orderBy('league_name')->pluck('league_name', 'league_id')->all()],
+                    ['name' => 'country', 'label' => 'Quốc gia', 'type' => 'text'],
+                    ['name' => 'logo_url', 'label' => 'URL logo', 'type' => 'url'],
+                ],
+                'search_fields' => ['team_name', 'country'],
+                'order_by' => 'team_name',
+            ],
             default => abort(404),
         };
     }
@@ -166,8 +196,20 @@ class CatalogController extends Controller
 
         if ($catalogType === 'categories' || $catalogType === 'brands') {
             $rules['description'] = ['nullable', 'string'];
-        } else {
+        } elseif ($catalogType === 'sizes') {
             $rules['size_type'] = ['required', Rule::in(array_keys(self::SIZE_TYPES))];
+        } elseif ($catalogType === 'leagues') {
+            $rules += [
+                'country' => ['nullable', 'string', 'max:50'],
+                'type' => ['nullable', 'string', 'max:20'],
+                'logo_url' => ['nullable', 'url', 'max:255'],
+            ];
+        } elseif ($catalogType === 'teams') {
+            $rules += [
+                'league_id' => ['nullable', 'integer', 'exists:leagues,league_id'],
+                'country' => ['nullable', 'string', 'max:50'],
+                'logo_url' => ['nullable', 'url', 'max:255'],
+            ];
         }
 
         return $request->validate($rules);
@@ -200,6 +242,23 @@ class CatalogController extends Controller
             ]);
         }
 
+        if ($catalogType === 'leagues' && $record instanceof League
+            && $record->league_name !== $validated['league_name']
+            && (Product::query()->where('league_id', $record->league_id)->exists()
+                || Team::query()->where('league_id', $record->league_id)->exists())) {
+            throw ValidationException::withMessages([
+                'league_name' => 'Không thể đổi tên giải đấu đang được sản phẩm hoặc đội bóng sử dụng.',
+            ]);
+        }
+
+        if ($catalogType === 'teams' && $record instanceof Team
+            && $record->team_name !== $validated['team_name']
+            && Product::query()->where('team_id', $record->team_id)->exists()) {
+            throw ValidationException::withMessages([
+                'team_name' => 'Không thể đổi tên đội bóng đã được gán cho sản phẩm.',
+            ]);
+        }
+
         if ($catalogType === 'sizes' && $record instanceof ProductSize
             && $record->size_name !== $validated['size_name']
             && OrderDetail::query()->where('size_id', $record->size_id)->exists()) {
@@ -220,6 +279,9 @@ class CatalogController extends Controller
                 ->exists()
                 || CartItem::query()->where('size_id', $record->getKey())->exists()
                 || OrderDetail::query()->where('size_id', $record->getKey())->exists(),
+            'leagues' => Product::query()->where('league_id', $record->getKey())->exists()
+                || Team::query()->where('league_id', $record->getKey())->exists(),
+            'teams' => Product::query()->where('team_id', $record->getKey())->exists(),
             default => false,
         };
     }
